@@ -1,0 +1,20 @@
+name: FriendBounty
+version: '1.0.0'
+main: com.friendbounty.FriendBounty
+api-version: '26.3'
+description: Player-created item bounties for Paper 26.3
+authors: [FriendBounty]
+
+commands:
+  bounty:
+    description: Manage player bounties
+    usage: /bounty <add|remove|list|check|claim|reload|admin>
+    aliases: [bounties]
+
+permissions:
+  friendbounty.use:
+    description: Allows using player bounty commands
+    default: true
+  friendbounty.admin:
+    description: Allows administration of FriendBounty
+    default: op
