@@ -1,20 +1,27 @@
-name: FriendBounty
-version: '1.0.0'
+
+name: MostWanted
+version: '2.0.0'
 main: com.friendbounty.FriendBounty
 api-version: '26.3'
-description: Player-created item bounties for Paper 26.3
-authors: [FriendBounty]
+description: Player-created item bounties for Paper
+authors: [MostWanted]
 
 commands:
   bounty:
-    description: Manage player bounties
-    usage: /bounty <add|remove|list|check|claim|reload|admin>
+    description: Open the MostWanted bounty menu
+    usage: /bounty [reload]
     aliases: [bounties]
 
 permissions:
+  mostwanted.use:
+    description: Allows using the MostWanted bounty menu
+    default: true
+  mostwanted.admin:
+    description: Allows administration of MostWanted
+    default: op
   friendbounty.use:
-    description: Allows using player bounty commands
+    description: Legacy permission for compatibility
     default: true
   friendbounty.admin:
-    description: Allows administration of FriendBounty
+    description: Legacy admin permission for compatibility
     default: op
