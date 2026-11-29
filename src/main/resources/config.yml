@@ -1,0 +1,45 @@
+settings:
+  max-duration-hours: 48
+  default-duration-hours: 48
+  allow-offline-targets: false
+  one-bounty-per-creator: true
+  cancel-on-creator-death: false
+  cancel-on-target-leave: false
+  cancel-on-server-restart: false
+
+rewards:
+  remove-from-hand: true
+  give-to-killer: true
+  drop-if-inventory-full: true
+  return-on-expiration: true
+  return-on-removal: true
+
+gui:
+  title: "&8✦ &6FriendBounty"
+  target-title: "&8Selecciona un objetivo"
+  own-title: "&8Tus recompensas"
+  list-title: "&8Recompensas activas"
+  confirm-title: "&8Confirmar acción"
+
+messages:
+  prefix: "&8[&6FriendBounty&8] "
+  no-permission: "&cNo tienes permiso para usar FriendBounty."
+  player-only: "&cEste menú solo puede abrirse dentro del juego."
+  no-item: "&cDebes tener un objeto en la mano principal."
+  target-not-found: "&cNo se encontró al jugador &e{target}&c."
+  self-target: "&cNo puedes ponerte una recompensa a ti mismo."
+  creator-limit: "&cYa tienes una recompensa activa. Retírala antes de crear otra."
+  target-limit: "&cEse jugador ya tiene una recompensa activa."
+  bounty-created: "&aRecompensa publicada por &e{target}&a: &f{reward}&a."
+  bounty-removed: "&aHas retirado la recompensa de &e{target}&a."
+  bounty-not-yours: "&cEsa recompensa no te pertenece."
+  bounty-not-found: "&cNo se encontró esa recompensa."
+  bounty-expired: "&eTu recompensa por &6{target}&e ha expirado."
+  bounty-won: "&a{hunter} ha cobrado la recompensa por &e{target}&a: &f{reward}&a."
+  bounty-claimed: "&aHas recibido {amount} recompensa(s) pendiente(s)."
+  no-pending: "&eNo tienes recompensas pendientes."
+  list-empty: "&7No hay recompensas activas."
+  reload: "&aConfiguración recargada."
+  admin-removed: "&cUn administrador retiró tu recompensa por {target}."
+  reward-returned: "&aTu recompensa ha sido devuelta: &f{reward}&a."
+  cannot-claim-own: "&cNo puedes cobrar una recompensa que tú mismo publicaste."

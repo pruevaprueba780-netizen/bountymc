@@ -1,0 +1,18 @@
+name: FriendBounty
+version: '1.1.0'
+main: com.friendbounty.FriendBounty
+api-version: '26.3'
+description: Player-created item bounties with an inventory GUI.
+authors: [FriendBounty]
+commands:
+  bounty:
+    description: Opens the FriendBounty menu.
+    usage: /bounty
+    aliases: [bounties]
+permissions:
+  friendbounty.use:
+    description: Allows using the FriendBounty menu.
+    default: true
+  friendbounty.admin:
+    description: Allows administration of FriendBounty.
+    default: op
