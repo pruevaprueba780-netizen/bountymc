@@ -1,18 +1,24 @@
-name: FriendBounty
-version: '1.1.0'
+name: MostWanted
+version: '2.0.0'
 main: com.friendbounty.FriendBounty
 api-version: '26.3'
-description: Player-created item bounties with an inventory GUI.
-authors: [FriendBounty]
+description: Medieval player bounty contracts for Paper.
+authors: [MostWanted]
 commands:
   bounty:
-    description: Opens the FriendBounty menu.
+    description: Opens the MostWanted bounty board.
     usage: /bounty
-    aliases: [bounties]
+    aliases: [bounties, mw]
 permissions:
   friendbounty.use:
-    description: Allows using the FriendBounty menu.
+    description: Legacy permission retained for existing servers.
     default: true
   friendbounty.admin:
-    description: Allows administration of FriendBounty.
+    description: Legacy administration permission.
+    default: op
+  mostwanted.use:
+    description: Allows using MostWanted.
+    default: true
+  mostwanted.admin:
+    description: Allows administration of MostWanted.
     default: op

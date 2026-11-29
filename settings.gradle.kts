@@ -1,1 +1,1 @@
-rootProject.name = "FriendBounty"
+rootProject.name = "MostWanted"

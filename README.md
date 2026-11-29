@@ -1,29 +1,24 @@
-# FriendBounty 1.1.0
+# MostWanted 2.0.0
 
-Actualización con interfaz gráfica para Paper 26.3.
+MostWanted is a Paper plugin for player-created item bounty contracts, with an inventory GUI and global announcements.
 
-## Uso
-- `/bounty` abre el menú.
-- Crear recompensa: elige un jugador conectado, confirma y el plugin retira el stack de tu mano principal.
-- Retirar recompensa: abre tus recompensas y confirma la retirada.
-- Ver recompensas: muestra los objetivos activos.
-- Reclamar objetos: recoge entregas pendientes.
-- `/bounty reload` queda reservado para administradores.
+## Commands
+- `/bounty` or `/mw`: open the bounty menu.
+- `/bounty reload`: reload configuration (admin).
 
-## Reglas
-- Un creador puede publicar una recompensa activa.
-- Un objetivo solo puede tener una recompensa activa.
-- Duración máxima de 48 horas.
-- El stack de la mano principal queda reservado como recompensa.
-- Las muertes atribuidas a un jugador, proyectiles de jugador y TNT de jugador pueden cobrar la recompensa.
-- Los objetos pendientes se pueden reclamar desde el menú.
+## Current features
+- Create a bounty by selecting an online player and confirming the item held in the main hand.
+- Browse active bounties and manage your own contracts.
+- Claim pending item rewards from the GUI.
+- Attribute player kills, player projectiles, and player-sourced TNT.
+- Announce new contracts globally.
+- On bounty completion, play a lightning-thunder sound, then the Yearn goat-horn sound, followed by a global chat announcement.
+- Preserve legacy `friendbounty.use` and `friendbounty.admin` permissions.
 
-## Actualización
-Antes de reemplazar el JAR, detén el servidor y haz una copia de:
-`plugins/FriendBounty/data.yml`
+## Upgrade from FriendBounty
+Stop the server before installing. On first start, MostWanted attempts to copy `config.yml` and `data.yml` from `plugins/FriendBounty/` into `plugins/MostWanted/` if the destination files do not exist. Keep the old folder as a backup until you verify your bounties and pending rewards.
 
-No borres esa carpeta: contiene las recompensas activas y entregas pendientes.
+Do not delete `plugins/FriendBounty/` until migration has been verified.
 
-## Compilación
-Sube todo el contenido del proyecto al repositorio GitHub y descarga el artifact de GitHub Actions.
-La compilación contra Paper 26.3 debe verificarse en Actions antes de instalarlo.
+## Build
+The GitHub Actions workflow builds the root Gradle project and uploads `MostWanted-2.0.0.jar`.

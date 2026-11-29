@@ -18,6 +18,8 @@ import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -39,13 +41,42 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
     }
 
     @Override public void onEnable() {
+        migrateLegacyFiles();
         saveDefaultConfig();
         loadData();
         Objects.requireNonNull(getCommand("bounty")).setExecutor(this);
         getServer().getPluginManager().registerEvents(this, this);
         expireOldBounties();
         Bukkit.getScheduler().runTaskTimer(this, this::expireOldBounties, 1200L, 1200L);
-        getLogger().info("FriendBounty 1.1.0 enabled.");
+        getLogger().info("MostWanted 2.0.0 enabled.");
+    }
+
+    private void migrateLegacyFiles() {
+        File legacy = new File(getDataFolder().getParentFile(), "FriendBounty");
+        File current = getDataFolder();
+        if (!legacy.exists() || legacy.equals(current)) return;
+        if (!current.exists() && !current.mkdirs()) {
+            getLogger().warning("No se pudo crear la carpeta de MostWanted para migrar los datos.");
+            return;
+        }
+        for (String fileName : List.of("config.yml", "data.yml")) {
+            File oldFile = new File(legacy, fileName);
+            File newFile = new File(current, fileName);
+            if (oldFile.isFile() && !newFile.exists()) {
+                try {
+                    if (fileName.endsWith(".yml")) {
+                        String contents = Files.readString(oldFile.toPath());
+                        contents = contents.replace("FriendBounty", "MostWanted");
+                        Files.writeString(newFile.toPath(), contents);
+                    } else {
+                        Files.copy(oldFile.toPath(), newFile.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
+                    }
+                    getLogger().info("Archivo antiguo migrado: " + fileName);
+                } catch (Exception ex) {
+                    getLogger().warning("No se pudo migrar " + fileName + ": " + ex.getMessage());
+                }
+            }
+        }
     }
 
     @Override public void onDisable() {
@@ -58,13 +89,13 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
-            if (!sender.hasPermission("friendbounty.admin")) { msg(sender, "no-permission"); return true; }
+            if (!sender.hasPermission("friendbounty.admin") && !sender.hasPermission("mostwanted.admin")) { msg(sender, "no-permission"); return true; }
             reloadConfig();
             msg(sender, "reload");
             return true;
         }
         if (!(sender instanceof Player player)) { msg(sender, "player-only"); return true; }
-        if (!player.hasPermission("friendbounty.use")) { msg(player, "no-permission"); return true; }
+        if (!player.hasPermission("friendbounty.use") && !player.hasPermission("mostwanted.use")) { msg(player, "no-permission"); return true; }
         openMain(player);
         return true;
     }
@@ -73,20 +104,25 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
         MenuHolder holder = new MenuHolder(p.getUniqueId(), type, target);
         Inventory inv = Bukkit.createInventory(holder, size, color(title));
         holder.inventory = inv;
+        ItemStack frame = item(Material.BROWN_STAINED_GLASS_PANE, " ");
+        for (int i = 0; i < size; i++) {
+            boolean edge = i < 9 || i >= size - 9 || i % 9 == 0 || i % 9 == 8;
+            if (edge) inv.setItem(i, frame);
+        }
         switch (type) {
             case MAIN -> {
-                inv.setItem(10, item(Material.WRITABLE_BOOK, "&a&lCrear recompensa",
-                        "&7Publica el objeto que tienes en la mano.", "&eHaz clic para elegir objetivo."));
-                inv.setItem(12, item(Material.BARRIER, "&c&lRetirar recompensa",
-                        "&7Administra tus recompensas activas."));
-                inv.setItem(14, item(Material.GOLD_INGOT, "&6&lVer recompensas",
-                        "&7Consulta todos los objetivos activos."));
+                inv.setItem(10, item(Material.WRITABLE_BOOK, "&6&lPublicar contrato",
+                        "&7Ofrece un objeto por la cabeza de otro jugador.", "&6Selecciona un objetivo."));
+                inv.setItem(12, item(Material.BARRIER, "&c&lMis contratos",
+                        "&7Consulta o retira tus contratos activos."));
+                inv.setItem(14, item(Material.GOLD_INGOT, "&6&lTablon de buscados",
+                        "&7Consulta los jugadores con precio por su cabeza."));
                 int count = pending.getOrDefault(p.getUniqueId(), List.of()).size();
-                inv.setItem(16, item(Material.CHEST, "&e&lReclamar objetos",
-                        "&7Pendientes: &f" + count, "&eHaz clic para recogerlos."));
-                inv.setItem(22, item(Material.BOOK, "&fInformación",
-                        "&7Una recompensa por creador y por objetivo.",
-                        "&7Duración máxima: 48 horas."));
+                inv.setItem(16, item(Material.CHEST, "&6&lReclamar recompensas",
+                        "&7Entregas pendientes: &f" + count, "&6Recoge tus objetos."));
+                inv.setItem(22, item(Material.BOOK, "&6Información",
+                        "&7Cada objetivo puede tener un solo contrato.",
+                        "&7Los contratos duran hasta 48 horas."));
             }
             case TARGETS -> {
                 int slot = 0;
@@ -97,7 +133,7 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
                     ItemStack head = new ItemStack(Material.PLAYER_HEAD);
                     SkullMeta meta = (SkullMeta) head.getItemMeta();
                     meta.setOwningPlayer(targetPlayer);
-                    meta.setDisplayName(color("&e" + targetPlayer.getName()));
+                    meta.setDisplayName(color("&6" + targetPlayer.getName()));
                     meta.setLore(List.of(color("&7Seleccionar como objetivo"), color("&aClic para continuar")));
                     head.setItemMeta(meta);
                     inv.setItem(slot++, head);
@@ -129,7 +165,7 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
                 Player targetPlayer = Bukkit.getPlayer(target);
                 inv.setItem(13, targetPlayer == null
                         ? item(Material.BARRIER, "&cJugador desconectado")
-                        : item(Material.PLAYER_HEAD, "&eObjetivo: " + targetPlayer.getName(),
+                        : item(Material.PLAYER_HEAD, "&6Objetivo: " + targetPlayer.getName(),
                             "&7Recompensa: &f" + itemName(p.getInventory().getItemInMainHand())));
                 inv.setItem(11, item(Material.LIME_WOOL, "&a&lConfirmar", "&7Publicar recompensa"));
                 inv.setItem(15, item(Material.RED_WOOL, "&c&lCancelar"));
@@ -144,10 +180,10 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
         p.openInventory(inv);
     }
 
-    private void openMain(Player p) { open(p, MenuType.MAIN, getConfig().getString("gui.title", "&8FriendBounty"), 27, null); }
-    private void openTargets(Player p) { open(p, MenuType.TARGETS, getConfig().getString("gui.target-title", "&8Selecciona un objetivo"), 54, null); }
-    private void openOwn(Player p) { open(p, MenuType.OWN, getConfig().getString("gui.own-title", "&8Tus recompensas"), 54, null); }
-    private void openActive(Player p) { open(p, MenuType.ACTIVE, getConfig().getString("gui.list-title", "&8Recompensas activas"), 54, null); }
+    private void openMain(Player p) { open(p, MenuType.MAIN, getConfig().getString("gui.title", "&8✦ &6&lMOSTWANTED &8✦"), 27, null); }
+    private void openTargets(Player p) { open(p, MenuType.TARGETS, getConfig().getString("gui.target-title", "&8✦ &6Selecciona un objetivo"), 54, null); }
+    private void openOwn(Player p) { open(p, MenuType.OWN, getConfig().getString("gui.own-title", "&8✦ &6Tus contratos"), 54, null); }
+    private void openActive(Player p) { open(p, MenuType.ACTIVE, getConfig().getString("gui.list-title", "&8✦ &6Contratos activos"), 54, null); }
 
     @EventHandler public void onMenuClick(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder(false) instanceof MenuHolder holder)) return;
@@ -223,6 +259,9 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
         byTarget.put(targetId, new Bounty(targetId, target.getName(), creator.getUniqueId(),
                 creator.getName(), reward, expiresAt));
         saveData();
+        Bukkit.broadcastMessage(color("&8[&6✦ &6NUEVO CONTRATO &6✦&8] &6" + creator.getName()
+                + " &7ha puesto precio a la cabeza de &6&l" + target.getName()
+                + " &8| &6" + itemName(reward)));
         msg(creator, "bounty-created", Map.of("target", target.getName(), "reward", itemName(reward)));
     }
 
@@ -242,7 +281,7 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
         meta.setDisplayName(color("&6" + b.targetName));
         long hours = Math.max(0, (b.expiresAt - System.currentTimeMillis() + 3_599_999L) / 3_600_000L);
         meta.setLore(List.of(color("&7Recompensa: &f" + itemName(b.reward)),
-                color("&7Creador: &f" + b.creatorName), color("&7Tiempo restante: &e" + hours + "h"),
+                color("&7Creador: &f" + b.creatorName), color("&7Tiempo restante: &6" + hours + "h"),
                 color(extra), color("&0" + b.target.toString())));
         icon.setItemMeta(meta);
         return icon;
@@ -286,8 +325,23 @@ public final class FriendBounty extends JavaPlugin implements Listener, CommandE
             }
         } else if (getConfig().getBoolean("rewards.return-on-removal", true)) returnReward(b.creator, b.reward);
         saveData();
-        Bukkit.broadcastMessage(message("bounty-won", Map.of("hunter", killer.getName(),
-                "target", target.getName(), "reward", itemName(b.reward))));
+        playClaimAnnouncement(killer, target.getName(), b);
+    }
+
+    private void playClaimAnnouncement(Player hunter, String targetName, Bounty bounty) {
+        // La secuencia se reproduce individualmente para cada jugador conectado.
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            online.playSound(online.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.85f, 1.0f);
+        }
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                // Sound variant 6 corresponde al cuerno de cabra "Yearn".
+                online.playSound(online.getLocation(), Sound.ITEM_GOAT_HORN_SOUND_6, 1.0f, 1.0f);
+            }
+            Bukkit.broadcastMessage(color("&8[&6✦ &6CONTRATO CUMPLIDO &6✦&8] &6&l"
+                    + hunter.getName() + " &7ha cobrado la recompensa por la cabeza de &c&l"
+                    + targetName + "&7."));
+        }, 8L);
     }
 
     private Player resolveKiller(Player target) {
