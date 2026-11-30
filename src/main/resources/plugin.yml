@@ -1,17 +1,20 @@
+
 name: MostWanted
 version: '2.0.0'
 main: com.friendbounty.FriendBounty
 api-version: '26.3'
 description: Medieval player bounty contracts for Paper.
 authors: [MostWanted]
+
 commands:
   bounty:
     description: Opens the MostWanted bounty board.
     usage: /bounty
-    aliases: [bounties, mw]
+    aliases: [bounties]
+
 permissions:
   friendbounty.use:
-    description: Legacy permission retained for existing servers.
+    description: Legacy permission retained for compatibility.
     default: true
   friendbounty.admin:
     description: Legacy administration permission.
