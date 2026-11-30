@@ -1,8 +1,8 @@
-name: Build FriendBounty
+name: Build MostWanted
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java 25
@@ -18,11 +18,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.2.1'
+          cache: gradle
 
       - name: Build plugin
         run: gradle build
@@ -30,5 +26,5 @@ jobs:
       - name: Upload plugin
         uses: actions/upload-artifact@v4
         with:
-          name: FriendBounty
-          path: build/libs/*.jar
+          name: MostWanted
+          path: build/libs/MostWanted*.jar
