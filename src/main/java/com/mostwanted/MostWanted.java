@@ -1,4 +1,3 @@
-
 package com.mostwanted;
 
 import org.bukkit.*;
@@ -258,8 +257,11 @@ public final class MostWanted extends JavaPlugin implements Listener, CommandExe
                 "&7Tablón de buscados"
         ));
 
-        inventory.setItem(45, gold);
-        inventory.setItem(53, gold);
+        // Estos espacios solo existen en inventarios de 54 casillas.
+        if (size >= 54) {
+            inventory.setItem(45, gold);
+            inventory.setItem(53, gold);
+        }
     }
 
     private void buildMainMenu(Player player, Inventory inventory) {
